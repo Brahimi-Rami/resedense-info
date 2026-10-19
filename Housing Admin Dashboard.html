@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Housing Admin Dashboard</title>
+<style>
+:root{--paper:#F6F5F1;--card:#FFFFFF;--ink:#1F2A30;--muted:#66727A;--line:#DCDFD8;--brand:#0E5A5E;--e:#2E7D4F;--h:#C58F1E;--f:#B43B3B}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;font-weight:650;letter-spacing:-.01em}
+h2{font-size:15px;margin:0;font-weight:650}
+header p,.sub{color:var(--muted);font-size:13px;margin:2px 0 14px}
+main{max-width:1280px;margin:0 auto;padding:20px;display:grid;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.summary{padding:14px 18px}
+.summary p{margin:0 0 10px;font-size:13px}
+.summary strong{font-variant-numeric:tabular-nums;font-weight:650}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden}
+.bar span{height:100%}
+.b-e{background:var(--e)}.b-h{background:var(--h)}.b-f{background:var(--f)}
+.layout{display:grid;gap:20px;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500}
+label.radio,label.check{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13px;font-weight:400;margin:3px 0}
+input:not([type=radio]):not([type=checkbox]),select{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid #C9CEC7;border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+input:focus,select:focus{outline:2px solid #9FD1CF;border-color:var(--brand)}
+input[type=radio],input[type=checkbox]{accent-color:var(--brand);margin:0}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 14px;min-width:0}
+legend{font-size:12px;color:var(--muted);padding:0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.grid2 label.check{grid-column:1/-1}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#EDEFEA;border-radius:8px;padding:3px;margin-bottom:14px}
+.seg label{position:relative;display:block}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:7px;border-radius:6px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg input:checked+span{background:#fff;color:var(--brand);box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.btn{font:inherit;font-weight:600;border:1px solid transparent;border-radius:6px;padding:9px 14px;cursor:pointer;background:var(--brand);color:#fff}
+.btn:hover{background:#0B4A4D}
+.btn.block{width:100%}
+.btn.ghost{background:#fff;color:var(--ink);border-color:#C9CEC7}
+.btn.ghost:hover{background:#F1F3EF}
+.btn.danger{background:var(--f)}
+.btn.danger:hover{background:#962F2F}
+.btn.light{background:#fff;color:var(--f);border-color:#E8BDBD}
+.btn.light:hover{background:#FBEFEF}
+.btn.sm{padding:4px 10px;font-size:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tab{font:inherit;font-weight:600;border:1px solid #C9CEC7;background:#fff;color:var(--ink);border-radius:6px;padding:6px 11px;cursor:pointer}
+.tab.sm{padding:4px 9px;font-size:12px;font-weight:500}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+#bldInfo{margin:6px 0 0;font-size:13px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin:14px 0}
+.room{font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid;border-radius:6px;padding:10px 4px;cursor:pointer}
+.room:hover{box-shadow:inset 0 0 0 1px currentColor}
+.room b{font-size:15px;font-variant-numeric:tabular-nums}
+.room small{font-size:11px;opacity:.85}
+.room.sel{outline:2px solid var(--ink);outline-offset:2px}
+.s-empty{background:#E3F1E8;border-color:#9CCDAE;color:#1E5736}
+.s-half{background:#FBF1DC;border-color:#E8C66F;color:#6F4B0E}
+.s-full{background:#F6E1E1;border-color:#DE9A9A;color:#822828}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.k-e{background:#9CCDAE}.k-h{background:#E8C66F}.k-f{background:#DE9A9A}
+.detail{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.detail h4{margin:0 0 6px;font-size:13px}
+.occ{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.occ small{display:block;color:var(--muted)}
+.muted{color:var(--muted)}
+.tag{font-weight:650}
+.alert{border-radius:8px;padding:12px 14px;margin-top:14px;font-size:13px}
+.alert.ok{background:#E3F1E8;color:#1E5736}
+.alert.err{background:#F6E1E1;color:#822828}
+.alert.warn{background:#FBF1DC;color:#6F4B0E;margin-top:8px}
+.toolbar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar .sub{margin-bottom:0}
+.toolbar input{max-width:340px}
+.table-wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:#F3F4F0;color:var(--muted);font-size:12px;font-weight:600;z-index:1}
+.acts{display:flex;gap:6px}
+.center{text-align:center}
+#explorer{scroll-margin-top:80px}
+.modal{position:fixed;inset:0;background:rgba(20,28,32,.4);display:grid;place-items:center;padding:16px;z-index:50}
+.dialog{background:#fff;border-radius:10px;padding:22px;max-width:380px;width:100%}
+.dialog h3{margin:0 0 6px;font-size:16px}
+.dialog p{color:var(--muted);margin:0 0 18px}
+.dialog .actions{display:flex;justify-content:flex-end;gap:8px}
+#toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:60}
+.toast{background:var(--ink);color:#fff;padding:10px 14px;border-radius:6px;font-size:13px}
+.toast.err{background:var(--f)}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Housing administration</h1>
+    <p>Assign, locate and manage student rooms across blocks A to J</p>
+  </div>
+  <button class="btn light" id="clearAll">Clear all data</button>
+</header>
+
+<main>
+  <section class="card summary" id="summary"></section>
+
+  <div class="layout">
+    <!-- Quick assignment wizard -->
+    <section class="card">
+      <h2>New arrival</h2>
+      <p class="sub">Register the student or pair, then place them in a room.</p>
+      <form id="assignForm" autocomplete="off">
+        <div class="seg">
+          <label><input type="radio" name="mode" value="alone" checked><span>Alone</span></label>
+          <label><input type="radio" name="mode" value="friend"><span>With a friend</span></label>
+        </div>
+        <div id="persons"><div id="person1"></div><div id="person2"></div></div>
+        <fieldset id="prefs">
+          <legend>Roommate</legend>
+          <label class="radio"><input type="radio" name="rmode" value="random" checked>Random (any available spot)</label>
+          <label class="radio"><input type="radio" name="rmode" value="filtered">Filtered by preferences</label>
+          <div id="filters" class="grid2" hidden>
+            <label>Preferred university<select id="pref-uni"></select></label>
+            <label class="check"><input type="checkbox" id="pref-year">Same academic year</label>
+          </div>
+        </fieldset>
+        <button class="btn block" type="submit">Find &amp; assign room</button>
+      </form>
+      <div id="result"></div>
+    </section>
+
+    <!-- Visual block & room explorer -->
+    <section class="card" id="explorer">
+      <h2>Room explorer</h2>
+      <p class="sub">Hover a room to see its occupants. Click it for details.</p>
+      <div class="tabs" id="bldTabs"></div>
+      <div class="tabs" id="floorTabs"></div>
+      <p class="muted" id="bldInfo"></p>
+      <div class="rooms" id="rooms"></div>
+      <div class="legend">
+        <span><i class="k-e"></i>Empty (0/2)</span>
+        <span><i class="k-h"></i>Half-full (1/2)</span>
+        <span><i class="k-f"></i>Full (2/2)</span>
+      </div>
+      <div class="detail" id="detail"></div>
+    </section>
+  </div>
+
+  <!-- Student management -->
+  <section class="card">
+    <div class="toolbar">
+      <div><h2>Students</h2><p class="sub" id="count"></p></div>
+      <input id="search" type="search" placeholder="Search by name or registration number">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Registration</th><th>Gender</th><th>University</th><th>Year</th><th>Location</th><th></th></tr></thead>
+        <tbody id="stuBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Confirmation dialog -->
+<div id="modal" class="modal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <p id="mText"></p>
+    <div class="actions">
+      <button class="btn ghost" id="mCancel">Cancel</button>
+      <button class="btn danger" id="mOk">Confirm</button>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script>
+/* ===================== 1. CONSTANTS & BUILDING RULES ===================== */
+const BUILDINGS = 'ABCDEFGHIJ'.split('');
+const FLOORS = [0, 1, 2, 3, 4, 5];
+const ROOM_NUMS = Array.from({ length: 17 }, (_, i) => String(i + 1).padStart(2, '0'));
+const UNIVERSITIES = ['ENP', 'ESTIP', 'USTHB', 'Other'];
+const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year', '5th Year'];
+const STORE_KEY = 'housingAdmin.v1';
+const MALE = ['Amine', 'Yacine', 'Karim', 'Mehdi', 'Sofiane', 'Adel', 'Walid', 'Nabil', 'Riad', 'Bilal', 'Hamza', 'Ilyes'];
+const FEMALE = ['Sara', 'Meriem', 'Imene', 'Lina', 'Nour', 'Houda', 'Asma', 'Rania', 'Chaima', 'Ikram', 'Amira', 'Yasmine'];
+const LAST = ['Benali', 'Haddad', 'Boudiaf', 'Meziane', 'Cherif', 'Hamdi', 'Larbi', 'Ferhat', 'Saidi', 'Bouzid', 'Khelifi', 'Taleb'];
+
+// Building rules: who is allowed to live in each block
+function canEnter(b, s) {
+  if ('BCD'.includes(b)) return s.gender === 'Female';   // B, C, D: girls only
+  if ('AE'.includes(b)) return s.international;           // A, E: international students only
+  return s.gender === 'Male';                              // F to J: boys only
+}
+
+/* ===================== 2. HELPERS & STATE ===================== */
+let state;                                                 // { students: {id: obj}, rooms: {key: [ids]}, nextId }
+let view = { b: 'A', f: 0, sel: null };                    // explorer position and selected room
+let pending = null;                                        // callback for the confirmation dialog
+
+// Every room key, e.g. "B-2-05" = building-floor-room
+const ALL_KEYS = [];
+BUILDINGS.forEach(b => FLOORS.forEach(f => ROOM_NUMS.forEach(r => ALL_KEYS.push(`${b}-${f}-${r}`))));
+const parseKey = k => { const [b, f, r] = k.split('-'); return { b, f: +f, r }; };
+const label = k => { const { b, f, r } = parseKey(k); return `Building ${b}, Floor ${f}, Room ${r}`; };
+const count = k => (state.rooms[k] || []).length;
+const occ = k => (state.rooms[k] || []).map(id => state.students[id]).filter(Boolean);
+const keysIn = bs => ALL_KEYS.filter(k => bs.includes(parseKey(k).b));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fail = error => ({ error });
+
+/* ===================== 3. ALLOCATION ENGINE ===================== */
+// A room accepts a student if the building allows them, a bed is free,
+// and any current occupant has the same gender (rooms are single-gender).
+const fits = (k, s) => canEnter(parseKey(k).b, s) && count(k) < 2 && occ(k).every(o => o.gender === s.gender);
+const eligible = s => BUILDINGS.filter(b => canEnter(b, s));
+
+function place(list, key) {
+  list.forEach(s => { s.key = key; state.students[s.id] = s; });
+  state.rooms[key] = [...(state.rooms[key] || []), ...list.map(s => s.id)];
+}
+
+// Scenario A: two friends go into a completely empty room in a block both qualify for
+function assignPair(a, b) {
+  if (a.gender !== b.gender) return fail('Friends sharing a room must have the same gender.');
+  const bs = BUILDINGS.filter(x => canEnter(x, a) && canEnter(x, b));
+  if (!bs.length) return fail('No building accepts both students under the gender and international rules.');
+  const key = keysIn(bs).find(k => count(k) === 0);
+  if (!key) return fail(`No completely empty room is left in Building ${bs.join(', ')}.`);
+  place([a, b], key);
+  return { key };
+}
+
+// Scenario B: a student arriving alone, placed with a random or filtered roommate
+function assignAlone(s, pref) {
+  const all = keysIn(eligible(s));
+  const half = all.filter(k => count(k) === 1 && fits(k, s));
+  const empty = all.filter(k => count(k) === 0);
+  let key = null, warn = null;
+
+  if (pref.mode === 'random') {
+    key = pick(half) || pick(empty);                         // fill half-full rooms first
+  } else {
+    key = half.find(k => {                                   // exact match on the preferences
+      const o = occ(k)[0];
+      return (pref.uni === 'Any' || o.university === pref.uni) && (!pref.sameYear || o.year === s.year);
+    });
+    if (!key && empty.length) {                              // fallback: empty room, then notify
+      key = empty[0];
+      warn = 'No half-full room matches these preferences, so the student was placed in an empty room. You may want to tell them when a match opens up.';
+    }
+  }
+  if (!key) return fail('No available spot matches this student’s gender and building rules.');
+  place([s], key);
+  return { key, warn };
+}
+
+/* ===================== 4. STORAGE & MOCK DATA ===================== */
+function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch { return null; } }
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch { toast('Changes could not be saved in this browser.', 'err'); }
+}
+
+// Seed demo data by running the real engine, so every mock record respects the rules
+function seed() {
+  state = { students: {}, rooms: {}, nextId: 1 };
+  const mk = (gender, international) => {
+    const id = String(state.nextId++);
+    return {
+      id, gender, international,
+      name: `${pick(gender === 'Male' ? MALE : FEMALE)} ${pick(LAST)}`,
+      regNo: `REG-2025-${String(state.nextId).padStart(4, '0')}`,
+      university: pick(UNIVERSITIES), year: pick(YEARS)
+    };
+  };
+  let placed = 0;
+  for (let i = 0; i < 2000 && placed < 500; i++) {
+    const g = Math.random() < 0.5 ? 'Male' : 'Female';
+    if (Math.random() < 0.35) {                              // a pair of friends
+      if (!assignPair(mk(g, Math.random() < 0.2), mk(g, Math.random() < 0.2)).error) placed += 2;
+    } else {                                                 // a single arrival
+      const pref = { mode: Math.random() < 0.5 ? 'random' : 'filtered', uni: pick(['Any', ...UNIVERSITIES]), sameYear: Math.random() < 0.4 };
+      if (!assignAlone(mk(g, Math.random() < 0.2), pref).error) placed++;
+    }
+  }
+  return state;
+}
+
+function removeStudent(id) {
+  const s = state.students[id];
+  if (!s) return;
+  const rest = (state.rooms[s.key] || []).filter(x => x !== id);
+  if (rest.length) state.rooms[s.key] = rest; else delete state.rooms[s.key];
+  delete state.students[id];
+  if (view.sel === s.key && !count(s.key)) view.sel = null;
+  save(); renderAll();
+  toast(`${s.name} removed from ${label(s.key)}.`);
+}
+
+/* ===================== 5. RENDERING ===================== */
+function renderAll() { renderSummary(); renderExplorer(); renderStudents(); }
+
+function renderSummary() {
+  let e = 0, h = 0, f = 0;
+  ALL_KEYS.forEach(k => { const c = count(k); if (c === 0) e++; else if (c === 1) h++; else f++; });
+  const total = ALL_KEYS.length, housed = Object.keys(state.students).length;
+  const w = v => (v / total * 100) + '%';
+  $('#summary').innerHTML = `<p><strong>${housed}</strong> students housed. Of ${total} rooms, <strong>${e}</strong> are empty, <strong>${h}</strong> half-full and <strong>${f}</strong> full. Beds occupied: <strong>${Math.round(housed / (total * 2) * 100)}%</strong>.</p>
+    <div class="bar"><span class="b-e" style="width:${w(e)}"></span><span class="b-h" style="width:${w(h)}"></span><span class="b-f" style="width:${w(f)}"></span></div>`;
+}
+
+function renderExplorer() {
+  $('#bldTabs').innerHTML = BUILDINGS.map(b => `<button class="tab ${b === view.b ? 'on' : ''}" data-b="${b}">${b}</button>`).join('');
+  $('#floorTabs').innerHTML = FLOORS.map(f => `<button class="tab sm ${f === view.f ? 'on' : ''}" data-f="${f}">Floor ${f}</button>`).join('');
+  const rule = 'BCD'.includes(view.b) ? 'girls' : 'AE'.includes(view.b) ? 'international students' : 'boys';
+  $('#bldInfo').textContent = `Building ${view.b} is reserved for ${rule}.`;
+  $('#rooms').innerHTML = ROOM_NUMS.map(r => {
+    const k = `${view.b}-${view.f}-${r}`, o = occ(k), n = o.length;
+    const tip = n ? o.map(x => `${x.name} (${x.university}, ${x.year})`).join('; ') : 'Empty';
+    const cls = ['s-empty', 's-half', 's-full'][n];
+    return `<button class="room ${cls} ${view.sel === k ? 'sel' : ''}" data-key="${k}" title="Room ${r}: ${esc(tip)}"><b>${r}</b><small>${n}/2</small></button>`;
+  }).join('');
+  renderDetail();
+}
+
+function renderDetail() {
+  const box = $('#detail');
+  if (!view.sel) { box.innerHTML = '<p class="muted">Click a room to view its occupants.</p>'; return; }
+  const o = occ(view.sel);
+  box.innerHTML = `<h4>${label(view.sel)}</h4>` + (o.length
+    ? o.map(x => `<div class="occ">
+        <div><b>${esc(x.name)}</b><small>${esc(x.regNo)}, ${esc(x.university)}, ${esc(x.year)}, ${x.gender}${x.international ? ', international' : ''}</small></div>
+        <button class="btn sm light" data-del="${x.id}">Remove</button></div>`).join('')
+    : '<p class="muted">This room is empty (0/2).</p>');
+}
+
+function renderStudents() {
+  const q = $('#search').value.trim().toLowerCase();
+  const all = Object.values(state.students).sort((a, b) => a.name.localeCompare(b.name));
+  const list = q ? all.filter(s => s.name.toLowerCase().includes(q) || s.regNo.toLowerCase().includes(q)) : all;
+  const shown = list.slice(0, 60);
+  $('#count').textContent = `${list.length} of ${all.length} students${list.length > shown.length ? ', showing the first 60' : ''}`;
+  $('#stuBody').innerHTML = shown.map(s => `<tr>
+      <td><b>${esc(s.name)}</b></td><td>${esc(s.regNo)}</td>
+      <td>${s.gender}${s.international ? ', international' : ''}</td>
+      <td>${esc(s.university)}</td><td>${esc(s.year)}</td><td>${label(s.key)}</td>
+      <td class="acts"><button class="btn sm ghost" data-locate="${s.id}">Locate</button><button class="btn sm light" data-del="${s.id}">Remove</button></td>
+    </tr>`).join('')
+    || '<tr><td colspan="7" class="center muted">No students match your search.</td></tr>';
+}
+
+function locate(id) {
+  const s = state.students[id];
+  if (!s) return;
+  const { b, f } = parseKey(s.key);
+  view = { b, f, sel: s.key };
+  renderExplorer();
+  $('#explorer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ===================== 6. ASSIGNMENT FORM ===================== */
+const opts = (list, placeholder) => `<option value="">${placeholder}</option>` + list.map(x => `<option>${x}</option>`).join('');
+
+function personHTML(n) {
+  return `<fieldset>
+    <legend>Student ${n}</legend>
+    <div class="grid2">
+      <label>Full name<input id="p${n}-name" placeholder="e.g. Amine Benali"></label>
+      <label>Registration number<input id="p${n}-reg" placeholder="e.g. REG-2025-0457"></label>
+      <label>Gender<select id="p${n}-gender">${opts(['Male', 'Female'], 'Select')}</select></label>
+      <label>University<select id="p${n}-uni">${opts(UNIVERSITIES, 'Select')}</select></label>
+      <label>Academic year<select id="p${n}-year">${opts(YEARS, 'Select')}</select></label>
+      <label class="check"><input type="checkbox" id="p${n}-intl">International student</label>
+    </div>
+  </fieldset>`;
+}
+
+const mode = () => $('input[name=mode]:checked').value;
+const prefs = () => ({ mode: $('input[name=rmode]:checked').value, uni: $('#pref-uni').value, sameYear: $('#pref-year').checked });
+
+function syncMode() {
+  const friend = mode() === 'friend';
+  $('#person2').hidden = !friend;
+  $('#prefs').hidden = friend;
+}
+
+function readPerson(n) {
+  const g = id => $(`#p${n}-${id}`);
+  return {
+    name: g('name').value.trim(), regNo: g('reg').value.trim(), gender: g('gender').value,
+    international: g('intl').checked, university: g('uni').value, year: g('year').value
+  };
+}
+
+function validate(people) {
+  const i = people.findIndex(p => !p.name || !p.regNo || !p.gender || !p.university || !p.year);
+  if (i > -1) return `Please complete every field for Student ${i + 1}.`;
+  const regs = people.map(p => p.regNo.toLowerCase());
+  if (new Set(regs).size < regs.length) return 'Both students cannot share the same registration number.';
+  const taken = people.find(p => Object.values(state.students).some(s => s.regNo.toLowerCase() === p.regNo.toLowerCase()));
+  return taken ? `Registration number ${taken.regNo} is already on record.` : null;
+}
+
+function onAssign(e) {
+  e.preventDefault();
+  const friend = mode() === 'friend';
+  const people = friend ? [readPerson(1), readPerson(2)] : [readPerson(1)];
+  const err = validate(people);
+  if (err) return showResult({ error: err });
+
+  const list = people.map(p => ({ id: String(state.nextId++), ...p }));
+  const res = friend ? assignPair(list[0], list[1]) : assignAlone(list[0], prefs());
+  if (res.error) return showResult(res);
+
+  save(); renderAll();
+  showResult({ ...res, names: list.map(s => s.name) });
+  toast(`Assigned ${list.map(s => s.name).join(' and ')}.`);
+  clearPeople();
+}
+
+function showResult(r) {
+  $('#result').innerHTML = r.error
+    ? `<div class="alert err"><b>Could not assign this student.</b><br>${esc(r.error)}</div>`
+    : `<div class="alert ok">${esc(r.names.join(' and '))} assigned to <span class="tag">${label(r.key)}</span>.
+        ${r.warn ? `<div class="alert warn">${esc(r.warn)}</div>` : ''}</div>`;
+}
+
+function clearPeople() {
+  $$('#persons input, #persons select').forEach(el => { if (el.type === 'checkbox') el.checked = false; else el.value = ''; });
+}
+
+/* ===================== 7. DIALOGS & NOTIFICATIONS ===================== */
+function confirmBox(title, text, okLabel, fn) {
+  $('#mTitle').textContent = title;
+  $('#mText').textContent = text;
+  $('#mOk').textContent = okLabel;
+  pending = fn;
+  $('#modal').hidden = false;
+  $('#mOk').focus();
+}
+function closeModal() { $('#modal').hidden = true; pending = null; }
+
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'err' ? ' err' : '');
+  el.textContent = msg;
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+/* ===================== 8. EVENTS ===================== */
+function onClick(e) {
+  const t = e.target.closest('button');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.b) { view = { b: d.b, f: view.f, sel: null }; renderExplorer(); }
+  else if (d.f !== undefined) { view = { ...view, f: +d.f, sel: null }; renderExplorer(); }
+  else if (d.key) { view.sel = view.sel === d.key ? null : d.key; renderExplorer(); }
+  else if (d.locate) locate(d.locate);
+  else if (d.del) {
+    const s = state.students[d.del];
+    if (s) confirmBox('Remove student?', `${s.name} will be removed from ${label(s.key)} and deleted from the records.`, 'Remove', () => removeStudent(d.del));
+  }
+}
+
+function bindEvents() {
+  $$('input[name=mode]').forEach(r => r.onchange = syncMode);
+  $$('input[name=rmode]').forEach(r => r.onchange = () => { $('#filters').hidden = prefs().mode !== 'filtered'; });
+  $('#assignForm').onsubmit = onAssign;
+  $('#search').oninput = renderStudents;
+  $('#clearAll').onclick = () => confirmBox(
+    'Clear all data?',
+    'This removes every student and room assignment. This cannot be undone.',
+    'Clear everything',
+    () => {
+      state = { students: {}, rooms: {}, nextId: state.nextId };
+      view.sel = null; save(); renderAll();
+      toast('All data cleared.');
+    });
+  $('#mOk').onclick = () => { const fn = pending; closeModal(); if (fn) fn(); };
+  $('#mCancel').onclick = closeModal;
+  $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  document.addEventListener('click', onClick);
+}
+
+/* ===================== 9. INIT ===================== */
+$('#person1').innerHTML = personHTML(1);
+$('#person2').innerHTML = personHTML(2);
+$('#pref-uni').innerHTML = '<option value="Any">Any university</option>' + UNIVERSITIES.map(u => `<option>${u}</option>`).join('');
+
+state = load();
+if (!state || !state.students) { seed(); save(); }   // first visit: load mock data
+
+bindEvents();
+syncMode();
+renderAll();
+</script>
+</body>
+</html>
